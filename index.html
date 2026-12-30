@@ -427,7 +427,7 @@ const ago=t=>{const m=Math.max(1,Math.round((new Date(S.now.replace(' ','T'))-ne
 const fresh=()=>S.feed?S.feed.items.filter(x=>x.state==='new'||x.state==='wait'):[];
 function vFeed(){
  const F=S.feed;if(!F)return'<header><h1>Лента</h1></header>';if(!S.fm&&!F.items.length&&!F.topics.length)S.fm='jobs';const jobs=S.fm==='jobs';
- const h=+S.now.slice(11,13),nm=tg?.initDataUnsafe?.user?.first_name||(demo?'Роман':''),a=fresh().length,b=F.jobs.filter(x=>x.state==='new').length;
+ const h=+S.now.slice(11,13),nm=(tg?.initDataUnsafe?.user?.first_name||'').split(' ')[0]||(demo?'Роман':''),a=fresh().length,b=F.jobs.filter(x=>x.state==='new').length;
  const head=`<section class="top y">${AR('width:250px;right:-40px;top:-46px;stroke:#F2B90F;stroke-width:3.4')}${tim(jobs?'paper':'wave')}<div class="gr1"><h1>${h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}${nm?', '+esc(nm):''}</h1><p>${jobs?(b?b+' '+jq(b)+' ждут решения':'Все вакансии разобраны'):(a?a+' '+one(a,['пост ждёт','поста ждут','постов ждут'])+' ответа':'На всё ответили')}</p><button class="rb" data-f="cfg" aria-label="Что искать и когда сообщать"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>${jobs?(demo?'Настроить поиск':'Когда сообщать'):'Что искать'}</button></div></section>
  <div class="vw lift" style="grid-template-columns:1fr 1fr">${[['posts','Посты'],['jobs','Вакансии']].map(([k,t])=>`<button data-fm="${k}" class="${jobs===(k==='jobs')?'on':''}">${t}</button>`).join('')}</div>`;
  return head+(jobs?vJobs(F):vPosts(F))}
