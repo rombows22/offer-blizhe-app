@@ -237,7 +237,7 @@ textarea,input[type=datetime-local]{border-radius:20px}.fr textarea{border-radiu
 .post{border-radius:20px}.free{border-radius:18px}
 .pk::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--soft) 40%,transparent);margin:-10px auto 16px}.pk h2{font-size:19px;line-height:1.22}
 @media(max-width:370px){.gr1{max-width:180px}.gr1 h1{font-size:21px}.top .tm,.hero .tm{height:150px}.ct h1{font-size:18px!important}.hero h1{font-size:16px}nav button{font-size:10px!important}.hero strong{font-size:36px}.jo strong{font-size:14px}.sit{font-size:18px;max-width:190px}.rows>button,.rows>div:not(.x){grid-template-columns:34px minmax(0,1fr) 54px 48px}.rows>button>svg,.rows>div>i:not(.mi){display:none}}
-</style>
+.hs{display:flex;gap:8px;margin-top:14px}.hs button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border:0;border-radius:16px;background:var(--card,#fff);color:var(--ink);font:600 16px/1.2 inherit;font-family:inherit;padding:0 16px}.hs button:first-child{flex:1}</style>
 </head>
 <body>
 <main id="app"></main>
@@ -258,7 +258,7 @@ const NETS={telegram:['Telegram',4000],threads:['Threads',500],instagram:['Insta
 const $=s=>document.querySelector(s), app=$('#app');
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let S={view:'feed',posts:[],slots:['10:00','13:00','19:00'],now:'',day:'',post:null,tab:'telegram',dirty:false,newText:'',file:null,rules:null};
-if(tg){tg.ready();tg.expand();if(tg.colorScheme==='dark')document.documentElement.classList.add('dark');
+if(tg){try{if(tg.isVersionAtLeast('8.0')){tg.onEvent('homeScreenAdded',()=>{S.hs=false;draw();toast('Иконка на домашнем экране')});let no='';try{no=localStorage.hsNo}catch(e){}if(!no)tg.checkHomeScreenStatus(x=>{S.hs=x==='missed'||x==='unknown';if(S.view==='feed'&&S.feed)draw()})}}catch(e){}tg.ready();tg.expand();if(tg.colorScheme==='dark')document.documentElement.classList.add('dark');
  tg.onEvent('themeChanged',()=>document.documentElement.classList.toggle('dark',tg.colorScheme==='dark'));
  try{const c=getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0,3).map(x=>(+x).toString(16).padStart(2,'0')).join('');tg.setHeaderColor('#'+c);tg.setBackgroundColor('#'+c)}catch(e){}
  tg.BackButton.onClick(back)}
@@ -430,7 +430,7 @@ function vFeed(){
  const h=+S.now.slice(11,13),nm=(tg?.initDataUnsafe?.user?.first_name||'').split(' ')[0]||(demo?'Роман':''),a=fresh().length,b=F.jobs.filter(x=>x.state==='new').length;
  const head=`<section class="top y">${AR('width:250px;right:-40px;top:-46px;stroke:#F2B90F;stroke-width:3.4')}${tim(jobs?'paper':'wave')}<div class="gr1"><h1>${h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'}${nm?', '+esc(nm):''}</h1><p>${jobs?(b?b+' '+jq(b)+' ждут решения':'Все вакансии разобраны'):(a?a+' '+one(a,['пост ждёт','поста ждут','постов ждут'])+' ответа':'На всё ответили')}</p><button class="rb" data-f="cfg" aria-label="Что искать и когда сообщать"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>${jobs?(demo?'Настроить поиск':'Когда сообщать'):'Что искать'}</button></div></section>
  <div class="vw lift" style="grid-template-columns:1fr 1fr">${[['posts','Посты'],['jobs','Вакансии']].map(([k,t])=>`<button data-fm="${k}" class="${jobs===(k==='jobs')?'on':''}">${t}</button>`).join('')}</div>`;
- return head+(jobs?vJobs(F):vPosts(F))}
+ return head+(S.hs?`<div class="hs"><button data-act="home"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3.2"/><path d="M12 8v7M8.500 11.500h7"/></svg>Иконка на домашний экран</button><button data-act="homeNo" aria-label="Скрыть"><svg class="ic" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>`:'')+(jobs?vJobs(F):vPosts(F))}
 function vPosts(F){
  const v=S.fv||'all',R=fresh(),T=F.topics.filter(t=>t.state==='new'),done=F.items.filter(x=>x.state==='sent'),n=F.today,max=F.cfg.max;
  const list=v==='done'?done.map(fCard):v==='rep'?R.map(fCard):v==='top'?T.map(tCard):[...R.map(x=>[x.hot||x.state==='wait'?1:0,x.at,fCard(x)]),...T.map(x=>[0,x.at,tCard(x)])].sort((a,b)=>b[0]-a[0]||(a[1]<b[1]?1:-1)).map(x=>x[2]);
@@ -515,6 +515,7 @@ const A={
  revise:()=>{const note=$('#note').value;return busy('Бот переписывает, обычно до минуты',async()=>{await saveFirst();set(await api('revise',{id:S.post.id,note}))})},
  create:()=>busy('Бот пишет тексты, обычно до минуты',async()=>{let file;if(S.file){const vid=S.file.type.startsWith('video');if(S.file.size>(vid?35:10)*1048576)throw Error(vid?'Видео больше 35 МБ, сожми или обрежь':'Фото больше 10 МБ, выбери полегче');file={mime:S.file.type,data:await b64(S.file)}}
   const p=await api('create',{text:S.newText,file});S.newText='';pick(null);S.view='post';S.tab='telegram';set(p);if(file)api('get',{id:p.id}).then(x=>{if(S.post&&S.post.id===x.id&&!S.dirty)set(x)}).catch(()=>{})}),
+ home:()=>{if(demo)return toast('В Telegram здесь появится окно добавления иконки');tg.addToHomeScreen()},homeNo:()=>{S.hs=false;try{localStorage.hsNo='1'}catch(e){}draw()},
  git:()=>{const u='https://github.com/rombows22/offer-blizhe-bot/tree/main/rules';tg&&!demo?tg.openLink(u):window.open(u)}
 };
 document.addEventListener('click',e=>{if(Date.now()-(S.skip||0)<400)return;const co=!e.target.closest('button')&&e.target.closest('.co');
